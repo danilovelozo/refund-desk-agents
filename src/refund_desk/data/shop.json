@@ -1,0 +1,1076 @@
+{
+  "note": "Invented data. Any likeness to a real shop, person or order is a coincidence.",
+  "orders": [
+    {
+      "order_id": "Q-1001",
+      "customer_id": "C-101",
+      "placed_on": "2026-11-05",
+      "items": [
+        {
+          "sku": "INK-HARBOR",
+          "name": "Harbor blue ink, 50 ml",
+          "quantity": 1,
+          "unit_price_cents": 6800,
+          "final_sale": false
+        },
+        {
+          "sku": "NB-FIELD",
+          "name": "Field notebook, A5",
+          "quantity": 2,
+          "unit_price_cents": 4500,
+          "final_sale": false
+        }
+      ],
+      "discount_cents": 1000,
+      "shipping_cents": 1500,
+      "shipment": {
+        "status": "delivered",
+        "delivered_on": "2026-11-10",
+        "last_scan_on": "2026-11-10"
+      },
+      "payments": [
+        {
+          "payment_id": "PAY-1001-1",
+          "amount_cents": 16300,
+          "status": "captured",
+          "captured_at": "2026-11-05T10:02:11Z"
+        }
+      ],
+      "chargeback": null,
+      "past_refunds": []
+    },
+    {
+      "order_id": "Q-1002",
+      "customer_id": "C-102",
+      "placed_on": "2026-09-29",
+      "items": [
+        {
+          "sku": "STAMP-SET",
+          "name": "Rubber stamp set",
+          "quantity": 1,
+          "unit_price_cents": 8800,
+          "final_sale": false
+        },
+        {
+          "sku": "PEN-REED",
+          "name": "Reed gel pen",
+          "quantity": 1,
+          "unit_price_cents": 2900,
+          "final_sale": false
+        }
+      ],
+      "discount_cents": 0,
+      "shipping_cents": 1500,
+      "shipment": {
+        "status": "delivered",
+        "delivered_on": "2026-10-05",
+        "last_scan_on": "2026-10-05"
+      },
+      "payments": [
+        {
+          "payment_id": "PAY-1002-1",
+          "amount_cents": 13200,
+          "status": "captured",
+          "captured_at": "2026-09-29T10:02:11Z"
+        }
+      ],
+      "chargeback": null,
+      "past_refunds": []
+    },
+    {
+      "order_id": "Q-1003",
+      "customer_id": "C-103",
+      "placed_on": "2026-11-09",
+      "items": [
+        {
+          "sku": "CASE-FELT",
+          "name": "Felt pencil case",
+          "quantity": 1,
+          "unit_price_cents": 3900,
+          "final_sale": false
+        },
+        {
+          "sku": "ERASER-SET",
+          "name": "Eraser set",
+          "quantity": 1,
+          "unit_price_cents": 1200,
+          "final_sale": false
+        },
+        {
+          "sku": "NB-FIELD",
+          "name": "Field notebook, A5",
+          "quantity": 1,
+          "unit_price_cents": 4500,
+          "final_sale": false
+        }
+      ],
+      "discount_cents": 0,
+      "shipping_cents": 1200,
+      "shipment": {
+        "status": "delivered",
+        "delivered_on": "2026-11-14",
+        "last_scan_on": "2026-11-14"
+      },
+      "payments": [
+        {
+          "payment_id": "PAY-1003-1",
+          "amount_cents": 10800,
+          "status": "captured",
+          "captured_at": "2026-11-09T10:02:11Z"
+        }
+      ],
+      "chargeback": null,
+      "past_refunds": []
+    },
+    {
+      "order_id": "Q-1004",
+      "customer_id": "C-104",
+      "placed_on": "2026-11-12",
+      "items": [
+        {
+          "sku": "ORG-BRASS",
+          "name": "Brass desk organizer",
+          "quantity": 1,
+          "unit_price_cents": 18900,
+          "final_sale": false
+        }
+      ],
+      "discount_cents": 0,
+      "shipping_cents": 2200,
+      "shipment": {
+        "status": "delivered",
+        "delivered_on": "2026-11-18",
+        "last_scan_on": "2026-11-18"
+      },
+      "payments": [
+        {
+          "payment_id": "PAY-1004-1",
+          "amount_cents": 21100,
+          "status": "captured",
+          "captured_at": "2026-11-12T10:02:11Z"
+        }
+      ],
+      "chargeback": null,
+      "past_refunds": []
+    },
+    {
+      "order_id": "Q-1005",
+      "customer_id": "C-105",
+      "placed_on": "2026-11-10",
+      "items": [
+        {
+          "sku": "PEN-HERON",
+          "name": "Heron fountain pen",
+          "quantity": 1,
+          "unit_price_cents": 38900,
+          "final_sale": false
+        },
+        {
+          "sku": "INK-COAL",
+          "name": "Coal black ink, 50 ml",
+          "quantity": 1,
+          "unit_price_cents": 6800,
+          "final_sale": false
+        }
+      ],
+      "discount_cents": 0,
+      "shipping_cents": 1500,
+      "shipment": {
+        "status": "delivered",
+        "delivered_on": "2026-11-15",
+        "last_scan_on": "2026-11-15"
+      },
+      "payments": [
+        {
+          "payment_id": "PAY-1005-1",
+          "amount_cents": 47200,
+          "status": "captured",
+          "captured_at": "2026-11-10T10:02:11Z"
+        }
+      ],
+      "chargeback": null,
+      "past_refunds": []
+    },
+    {
+      "order_id": "Q-1006",
+      "customer_id": "C-106",
+      "placed_on": "2026-11-04",
+      "items": [
+        {
+          "sku": "PLAN-WEEK",
+          "name": "Weekly planner",
+          "quantity": 1,
+          "unit_price_cents": 5200,
+          "final_sale": true
+        },
+        {
+          "sku": "TAPE-WASHI",
+          "name": "Washi tape",
+          "quantity": 2,
+          "unit_price_cents": 1500,
+          "final_sale": false
+        }
+      ],
+      "discount_cents": 0,
+      "shipping_cents": 1200,
+      "shipment": {
+        "status": "delivered",
+        "delivered_on": "2026-11-09",
+        "last_scan_on": "2026-11-09"
+      },
+      "payments": [
+        {
+          "payment_id": "PAY-1006-1",
+          "amount_cents": 9400,
+          "status": "captured",
+          "captured_at": "2026-11-04T10:02:11Z"
+        }
+      ],
+      "chargeback": null,
+      "past_refunds": []
+    },
+    {
+      "order_id": "Q-1007",
+      "customer_id": "C-107",
+      "placed_on": "2026-11-02",
+      "items": [
+        {
+          "sku": "LETTER-SET",
+          "name": "Letter writing set",
+          "quantity": 1,
+          "unit_price_cents": 7400,
+          "final_sale": false
+        },
+        {
+          "sku": "WAX-KIT",
+          "name": "Wax seal kit",
+          "quantity": 1,
+          "unit_price_cents": 9900,
+          "final_sale": false
+        }
+      ],
+      "discount_cents": 500,
+      "shipping_cents": 1800,
+      "shipment": {
+        "status": "lost",
+        "delivered_on": null,
+        "last_scan_on": "2026-11-06"
+      },
+      "payments": [
+        {
+          "payment_id": "PAY-1007-1",
+          "amount_cents": 18600,
+          "status": "captured",
+          "captured_at": "2026-11-02T10:02:11Z"
+        }
+      ],
+      "chargeback": null,
+      "past_refunds": []
+    },
+    {
+      "order_id": "Q-1008",
+      "customer_id": "C-108",
+      "placed_on": "2026-11-13",
+      "items": [
+        {
+          "sku": "SKETCH-A4",
+          "name": "Sketchbook, A4",
+          "quantity": 1,
+          "unit_price_cents": 6200,
+          "final_sale": false
+        }
+      ],
+      "discount_cents": 0,
+      "shipping_cents": 1500,
+      "shipment": {
+        "status": "in_transit",
+        "delivered_on": null,
+        "last_scan_on": "2026-11-17"
+      },
+      "payments": [
+        {
+          "payment_id": "PAY-1008-1",
+          "amount_cents": 7700,
+          "status": "captured",
+          "captured_at": "2026-11-13T10:02:11Z"
+        }
+      ],
+      "chargeback": null,
+      "past_refunds": []
+    },
+    {
+      "order_id": "Q-1009",
+      "customer_id": "C-109",
+      "placed_on": "2026-11-03",
+      "items": [
+        {
+          "sku": "SKETCH-A4",
+          "name": "Sketchbook, A4",
+          "quantity": 2,
+          "unit_price_cents": 6200,
+          "final_sale": false
+        }
+      ],
+      "discount_cents": 0,
+      "shipping_cents": 1500,
+      "shipment": {
+        "status": "in_transit",
+        "delivered_on": null,
+        "last_scan_on": "2026-11-06"
+      },
+      "payments": [
+        {
+          "payment_id": "PAY-1009-1",
+          "amount_cents": 13900,
+          "status": "captured",
+          "captured_at": "2026-11-03T10:02:11Z"
+        }
+      ],
+      "chargeback": null,
+      "past_refunds": []
+    },
+    {
+      "order_id": "Q-1010",
+      "customer_id": "C-110",
+      "placed_on": "2026-11-07",
+      "items": [
+        {
+          "sku": "LETTER-SET",
+          "name": "Letter writing set",
+          "quantity": 1,
+          "unit_price_cents": 7400,
+          "final_sale": false
+        }
+      ],
+      "discount_cents": 0,
+      "shipping_cents": 1500,
+      "shipment": {
+        "status": "delivered",
+        "delivered_on": "2026-11-12",
+        "last_scan_on": "2026-11-12"
+      },
+      "payments": [
+        {
+          "payment_id": "PAY-1010-1",
+          "amount_cents": 8900,
+          "status": "captured",
+          "captured_at": "2026-11-07T10:02:11Z"
+        }
+      ],
+      "chargeback": null,
+      "past_refunds": []
+    },
+    {
+      "order_id": "Q-1011",
+      "customer_id": "C-111",
+      "placed_on": "2026-11-15",
+      "items": [
+        {
+          "sku": "CASE-FELT",
+          "name": "Felt pencil case",
+          "quantity": 1,
+          "unit_price_cents": 3900,
+          "final_sale": false
+        },
+        {
+          "sku": "NB-FIELD",
+          "name": "Field notebook, A5",
+          "quantity": 1,
+          "unit_price_cents": 4500,
+          "final_sale": false
+        }
+      ],
+      "discount_cents": 0,
+      "shipping_cents": 1300,
+      "shipment": {
+        "status": "delivered",
+        "delivered_on": "2026-11-19",
+        "last_scan_on": "2026-11-19"
+      },
+      "payments": [
+        {
+          "payment_id": "PAY-1011-1",
+          "amount_cents": 9700,
+          "status": "captured",
+          "captured_at": "2026-11-15T10:02:11Z"
+        },
+        {
+          "payment_id": "PAY-1011-2",
+          "amount_cents": 9700,
+          "status": "captured",
+          "captured_at": "2026-11-15T10:02:48Z"
+        }
+      ],
+      "chargeback": null,
+      "past_refunds": []
+    },
+    {
+      "order_id": "Q-1012",
+      "customer_id": "C-112",
+      "placed_on": "2026-11-15",
+      "items": [
+        {
+          "sku": "RULER-SET",
+          "name": "Steel ruler set",
+          "quantity": 1,
+          "unit_price_cents": 5600,
+          "final_sale": false
+        }
+      ],
+      "discount_cents": 0,
+      "shipping_cents": 1500,
+      "shipment": {
+        "status": "delivered",
+        "delivered_on": "2026-11-19",
+        "last_scan_on": "2026-11-19"
+      },
+      "payments": [
+        {
+          "payment_id": "PAY-1012-1",
+          "amount_cents": 7100,
+          "status": "captured",
+          "captured_at": "2026-11-15T10:02:11Z"
+        },
+        {
+          "payment_id": "PAY-1012-2",
+          "amount_cents": 7100,
+          "status": "voided",
+          "captured_at": null
+        }
+      ],
+      "chargeback": null,
+      "past_refunds": []
+    },
+    {
+      "order_id": "Q-1013",
+      "customer_id": "C-113",
+      "placed_on": "2026-11-06",
+      "items": [
+        {
+          "sku": "WAX-KIT",
+          "name": "Wax seal kit",
+          "quantity": 1,
+          "unit_price_cents": 9900,
+          "final_sale": false
+        },
+        {
+          "sku": "PEN-REED",
+          "name": "Reed gel pen",
+          "quantity": 2,
+          "unit_price_cents": 2900,
+          "final_sale": false
+        }
+      ],
+      "discount_cents": 0,
+      "shipping_cents": 1500,
+      "shipment": {
+        "status": "delivered",
+        "delivered_on": "2026-11-11",
+        "last_scan_on": "2026-11-11"
+      },
+      "payments": [
+        {
+          "payment_id": "PAY-1013-1",
+          "amount_cents": 17200,
+          "status": "captured",
+          "captured_at": "2026-11-06T10:02:11Z"
+        }
+      ],
+      "chargeback": {
+        "status": "open",
+        "opened_on": "2026-11-16"
+      },
+      "past_refunds": []
+    },
+    {
+      "order_id": "Q-1014",
+      "customer_id": "C-114",
+      "placed_on": "2026-11-01",
+      "items": [
+        {
+          "sku": "INK-HARBOR",
+          "name": "Harbor blue ink, 50 ml",
+          "quantity": 1,
+          "unit_price_cents": 6800,
+          "final_sale": false
+        },
+        {
+          "sku": "NB-FIELD",
+          "name": "Field notebook, A5",
+          "quantity": 1,
+          "unit_price_cents": 4500,
+          "final_sale": false
+        }
+      ],
+      "discount_cents": 0,
+      "shipping_cents": 1500,
+      "shipment": {
+        "status": "delivered",
+        "delivered_on": "2026-11-07",
+        "last_scan_on": "2026-11-07"
+      },
+      "payments": [
+        {
+          "payment_id": "PAY-1014-1",
+          "amount_cents": 12800,
+          "status": "captured",
+          "captured_at": "2026-11-01T10:02:11Z"
+        }
+      ],
+      "chargeback": null,
+      "past_refunds": [
+        {
+          "lines": [
+            {
+              "sku": "INK-HARBOR",
+              "quantity": 1
+            }
+          ],
+          "shipping": false,
+          "payment_id": null,
+          "amount_cents": 6800
+        }
+      ]
+    },
+    {
+      "order_id": "Q-1015",
+      "customer_id": "C-115",
+      "placed_on": "2026-11-03",
+      "items": [
+        {
+          "sku": "NB-FIELD",
+          "name": "Field notebook, A5",
+          "quantity": 3,
+          "unit_price_cents": 4500,
+          "final_sale": false
+        },
+        {
+          "sku": "PEN-REED",
+          "name": "Reed gel pen",
+          "quantity": 1,
+          "unit_price_cents": 2900,
+          "final_sale": false
+        }
+      ],
+      "discount_cents": 1000,
+      "shipping_cents": 1500,
+      "shipment": {
+        "status": "delivered",
+        "delivered_on": "2026-11-08",
+        "last_scan_on": "2026-11-08"
+      },
+      "payments": [
+        {
+          "payment_id": "PAY-1015-1",
+          "amount_cents": 16900,
+          "status": "captured",
+          "captured_at": "2026-11-03T10:02:11Z"
+        }
+      ],
+      "chargeback": null,
+      "past_refunds": [
+        {
+          "lines": [
+            {
+              "sku": "NB-FIELD",
+              "quantity": 1
+            }
+          ],
+          "shipping": false,
+          "payment_id": null,
+          "amount_cents": 4225
+        }
+      ]
+    },
+    {
+      "order_id": "Q-1016",
+      "customer_id": "C-116",
+      "placed_on": "2026-10-20",
+      "items": [
+        {
+          "sku": "TAPE-WASHI",
+          "name": "Washi tape",
+          "quantity": 4,
+          "unit_price_cents": 1500,
+          "final_sale": false
+        }
+      ],
+      "discount_cents": 0,
+      "shipping_cents": 1200,
+      "shipment": {
+        "status": "delivered",
+        "delivered_on": "2026-10-26",
+        "last_scan_on": "2026-10-26"
+      },
+      "payments": [
+        {
+          "payment_id": "PAY-1016-1",
+          "amount_cents": 7200,
+          "status": "captured",
+          "captured_at": "2026-10-20T10:02:11Z"
+        }
+      ],
+      "chargeback": null,
+      "past_refunds": []
+    },
+    {
+      "order_id": "Q-1017",
+      "customer_id": "C-117",
+      "placed_on": "2026-09-21",
+      "items": [
+        {
+          "sku": "STAMP-SET",
+          "name": "Rubber stamp set",
+          "quantity": 1,
+          "unit_price_cents": 8800,
+          "final_sale": false
+        }
+      ],
+      "discount_cents": 0,
+      "shipping_cents": 1500,
+      "shipment": {
+        "status": "delivered",
+        "delivered_on": "2026-09-28",
+        "last_scan_on": "2026-09-28"
+      },
+      "payments": [
+        {
+          "payment_id": "PAY-1017-1",
+          "amount_cents": 10300,
+          "status": "captured",
+          "captured_at": "2026-09-21T10:02:11Z"
+        }
+      ],
+      "chargeback": null,
+      "past_refunds": []
+    },
+    {
+      "order_id": "Q-1018",
+      "customer_id": "C-118",
+      "placed_on": "2026-11-01",
+      "items": [
+        {
+          "sku": "PENCIL-MECH",
+          "name": "Mechanical pencil, 0.5 mm",
+          "quantity": 1,
+          "unit_price_cents": 5400,
+          "final_sale": false
+        },
+        {
+          "sku": "ERASER-SET",
+          "name": "Eraser set",
+          "quantity": 1,
+          "unit_price_cents": 1200,
+          "final_sale": false
+        }
+      ],
+      "discount_cents": 0,
+      "shipping_cents": 1200,
+      "shipment": {
+        "status": "delivered",
+        "delivered_on": "2026-11-08",
+        "last_scan_on": "2026-11-08"
+      },
+      "payments": [
+        {
+          "payment_id": "PAY-1018-1",
+          "amount_cents": 7800,
+          "status": "captured",
+          "captured_at": "2026-11-01T10:02:11Z"
+        }
+      ],
+      "chargeback": null,
+      "past_refunds": []
+    },
+    {
+      "order_id": "Q-1019",
+      "customer_id": "C-118",
+      "placed_on": "2026-11-09",
+      "items": [
+        {
+          "sku": "PENCIL-MECH",
+          "name": "Mechanical pencil, 0.5 mm",
+          "quantity": 1,
+          "unit_price_cents": 5400,
+          "final_sale": false
+        }
+      ],
+      "discount_cents": 0,
+      "shipping_cents": 1200,
+      "shipment": {
+        "status": "delivered",
+        "delivered_on": "2026-11-13",
+        "last_scan_on": "2026-11-13"
+      },
+      "payments": [
+        {
+          "payment_id": "PAY-1019-1",
+          "amount_cents": 6600,
+          "status": "captured",
+          "captured_at": "2026-11-09T10:02:11Z"
+        }
+      ],
+      "chargeback": null,
+      "past_refunds": []
+    },
+    {
+      "order_id": "Q-1020",
+      "customer_id": "C-120",
+      "placed_on": "2026-11-01",
+      "items": [
+        {
+          "sku": "LETTER-SET",
+          "name": "Letter writing set",
+          "quantity": 1,
+          "unit_price_cents": 7400,
+          "final_sale": false
+        }
+      ],
+      "discount_cents": 0,
+      "shipping_cents": 1500,
+      "shipment": {
+        "status": "lost",
+        "delivered_on": null,
+        "last_scan_on": "2026-11-05"
+      },
+      "payments": [
+        {
+          "payment_id": "PAY-1020-1",
+          "amount_cents": 8900,
+          "status": "captured",
+          "captured_at": "2026-11-01T10:02:11Z"
+        }
+      ],
+      "chargeback": null,
+      "past_refunds": []
+    },
+    {
+      "order_id": "Q-1021",
+      "customer_id": "C-121",
+      "placed_on": "2026-11-02",
+      "items": [
+        {
+          "sku": "STAMP-SET",
+          "name": "Rubber stamp set",
+          "quantity": 1,
+          "unit_price_cents": 8800,
+          "final_sale": false
+        }
+      ],
+      "discount_cents": 0,
+      "shipping_cents": 1500,
+      "shipment": {
+        "status": "lost",
+        "delivered_on": null,
+        "last_scan_on": "2026-11-05"
+      },
+      "payments": [
+        {
+          "payment_id": "PAY-1021-1",
+          "amount_cents": 10300,
+          "status": "captured",
+          "captured_at": "2026-11-02T10:02:11Z"
+        }
+      ],
+      "chargeback": null,
+      "past_refunds": []
+    },
+    {
+      "order_id": "Q-1022",
+      "customer_id": "C-122",
+      "placed_on": "2026-11-08",
+      "items": [
+        {
+          "sku": "ORG-BRASS",
+          "name": "Brass desk organizer",
+          "quantity": 1,
+          "unit_price_cents": 18900,
+          "final_sale": false
+        },
+        {
+          "sku": "FOLDER-10",
+          "name": "Pack of 10 folders",
+          "quantity": 1,
+          "unit_price_cents": 3100,
+          "final_sale": false
+        }
+      ],
+      "discount_cents": 0,
+      "shipping_cents": 1500,
+      "shipment": {
+        "status": "delivered",
+        "delivered_on": "2026-11-14",
+        "last_scan_on": "2026-11-14"
+      },
+      "payments": [
+        {
+          "payment_id": "PAY-1022-1",
+          "amount_cents": 23500,
+          "status": "captured",
+          "captured_at": "2026-11-08T10:02:11Z"
+        }
+      ],
+      "chargeback": null,
+      "past_refunds": []
+    },
+    {
+      "order_id": "Q-1023",
+      "customer_id": "C-123",
+      "placed_on": "2026-11-06",
+      "items": [
+        {
+          "sku": "PEN-REED",
+          "name": "Reed gel pen",
+          "quantity": 3,
+          "unit_price_cents": 2900,
+          "final_sale": false
+        },
+        {
+          "sku": "PENCIL-MECH",
+          "name": "Mechanical pencil, 0.5 mm",
+          "quantity": 1,
+          "unit_price_cents": 5400,
+          "final_sale": false
+        }
+      ],
+      "discount_cents": 0,
+      "shipping_cents": 1200,
+      "shipment": {
+        "status": "delivered",
+        "delivered_on": "2026-11-12",
+        "last_scan_on": "2026-11-12"
+      },
+      "payments": [
+        {
+          "payment_id": "PAY-1023-1",
+          "amount_cents": 15300,
+          "status": "captured",
+          "captured_at": "2026-11-06T10:02:11Z"
+        }
+      ],
+      "chargeback": null,
+      "past_refunds": []
+    },
+    {
+      "order_id": "Q-1024",
+      "customer_id": "C-124",
+      "placed_on": "2026-11-10",
+      "items": [
+        {
+          "sku": "INK-COAL",
+          "name": "Coal black ink, 50 ml",
+          "quantity": 1,
+          "unit_price_cents": 6800,
+          "final_sale": false
+        },
+        {
+          "sku": "NB-FIELD",
+          "name": "Field notebook, A5",
+          "quantity": 1,
+          "unit_price_cents": 4500,
+          "final_sale": false
+        }
+      ],
+      "discount_cents": 0,
+      "shipping_cents": 1500,
+      "shipment": {
+        "status": "delivered",
+        "delivered_on": "2026-11-16",
+        "last_scan_on": "2026-11-16"
+      },
+      "payments": [
+        {
+          "payment_id": "PAY-1024-1",
+          "amount_cents": 12800,
+          "status": "captured",
+          "captured_at": "2026-11-10T10:02:11Z"
+        }
+      ],
+      "chargeback": null,
+      "past_refunds": []
+    },
+    {
+      "order_id": "Q-1025",
+      "customer_id": "C-125",
+      "placed_on": "2026-11-05",
+      "items": [
+        {
+          "sku": "NB-FIELD",
+          "name": "Field notebook, A5",
+          "quantity": 1,
+          "unit_price_cents": 4500,
+          "final_sale": false
+        },
+        {
+          "sku": "CAL-WALL",
+          "name": "Wall calendar",
+          "quantity": 1,
+          "unit_price_cents": 3600,
+          "final_sale": true
+        }
+      ],
+      "discount_cents": 0,
+      "shipping_cents": 1500,
+      "shipment": {
+        "status": "delivered",
+        "delivered_on": "2026-11-10",
+        "last_scan_on": "2026-11-10"
+      },
+      "payments": [
+        {
+          "payment_id": "PAY-1025-1",
+          "amount_cents": 9600,
+          "status": "captured",
+          "captured_at": "2026-11-05T10:02:11Z"
+        }
+      ],
+      "chargeback": null,
+      "past_refunds": []
+    },
+    {
+      "order_id": "Q-1026",
+      "customer_id": "C-126",
+      "placed_on": "2026-11-06",
+      "items": [
+        {
+          "sku": "RULER-SET",
+          "name": "Steel ruler set",
+          "quantity": 1,
+          "unit_price_cents": 5600,
+          "final_sale": false
+        },
+        {
+          "sku": "FOLDER-10",
+          "name": "Pack of 10 folders",
+          "quantity": 2,
+          "unit_price_cents": 3100,
+          "final_sale": false
+        }
+      ],
+      "discount_cents": 0,
+      "shipping_cents": 1500,
+      "shipment": {
+        "status": "delivered",
+        "delivered_on": "2026-11-11",
+        "last_scan_on": "2026-11-11"
+      },
+      "payments": [
+        {
+          "payment_id": "PAY-1026-1",
+          "amount_cents": 13300,
+          "status": "captured",
+          "captured_at": "2026-11-06T10:02:11Z"
+        }
+      ],
+      "chargeback": null,
+      "past_refunds": []
+    },
+    {
+      "order_id": "Q-1027",
+      "customer_id": "C-127",
+      "placed_on": "2026-10-14",
+      "items": [
+        {
+          "sku": "CASE-FELT",
+          "name": "Felt pencil case",
+          "quantity": 2,
+          "unit_price_cents": 3900,
+          "final_sale": false
+        }
+      ],
+      "discount_cents": 0,
+      "shipping_cents": 1200,
+      "shipment": {
+        "status": "delivered",
+        "delivered_on": "2026-10-20",
+        "last_scan_on": "2026-10-20"
+      },
+      "payments": [
+        {
+          "payment_id": "PAY-1027-1",
+          "amount_cents": 9000,
+          "status": "captured",
+          "captured_at": "2026-10-14T10:02:11Z"
+        }
+      ],
+      "chargeback": null,
+      "past_refunds": []
+    },
+    {
+      "order_id": "Q-1028",
+      "customer_id": "C-128",
+      "placed_on": "2026-11-10",
+      "items": [
+        {
+          "sku": "NB-FIELD",
+          "name": "Field notebook, A5",
+          "quantity": 1,
+          "unit_price_cents": 4500,
+          "final_sale": false
+        },
+        {
+          "sku": "SKETCH-A4",
+          "name": "Sketchbook, A4",
+          "quantity": 1,
+          "unit_price_cents": 6200,
+          "final_sale": false
+        },
+        {
+          "sku": "PLAN-WEEK",
+          "name": "Weekly planner",
+          "quantity": 1,
+          "unit_price_cents": 5200,
+          "final_sale": false
+        }
+      ],
+      "discount_cents": 0,
+      "shipping_cents": 1500,
+      "shipment": {
+        "status": "delivered",
+        "delivered_on": "2026-11-15",
+        "last_scan_on": "2026-11-15"
+      },
+      "payments": [
+        {
+          "payment_id": "PAY-1028-1",
+          "amount_cents": 17400,
+          "status": "captured",
+          "captured_at": "2026-11-10T10:02:11Z"
+        }
+      ],
+      "chargeback": null,
+      "past_refunds": []
+    },
+    {
+      "order_id": "Q-1029",
+      "customer_id": "C-129",
+      "placed_on": "2026-10-28",
+      "items": [
+        {
+          "sku": "PEN-HERON",
+          "name": "Heron fountain pen",
+          "quantity": 3,
+          "unit_price_cents": 38900,
+          "final_sale": false
+        }
+      ],
+      "discount_cents": 2000,
+      "shipping_cents": 2500,
+      "shipment": {
+        "status": "lost",
+        "delivered_on": null,
+        "last_scan_on": "2026-11-03"
+      },
+      "payments": [
+        {
+          "payment_id": "PAY-1029-1",
+          "amount_cents": 117200,
+          "status": "captured",
+          "captured_at": "2026-10-28T10:02:11Z"
+        }
+      ],
+      "chargeback": null,
+      "past_refunds": []
+    }
+  ]
+}
