@@ -10,10 +10,10 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 from .shop import Shop
-from .types import Strict
+from .types import OrderId, Strict
 
 
 class NoArguments(Strict):
@@ -21,7 +21,7 @@ class NoArguments(Strict):
 
 
 class OrderArguments(Strict):
-    order_id: str = Field(description="For example 'Q-1001'.")
+    order_id: OrderId
 
 
 @dataclass(frozen=True)

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from math import sqrt
 
 # USD per million tokens, read on 2026-12-28 at
@@ -12,10 +12,6 @@ from math import sqrt
 PRICES = {
     "claude-sonnet-5-6": (2.00, 10.00, 0.10, 2.50),
     "claude-haiku-5-5": (0.10, 0.50, 0.01, 0.125),  # prompts up to 100,000 tokens
-}
-AGENTS_CHOSE_TO_ESCALATE = {
-    "the agents escalated the case",
-    "the reviewer escalated the case",
 }
 
 
@@ -34,9 +30,6 @@ class Trial:
     tokens: dict[str, int]
     why: str = ""
 
-    def as_dict(self) -> dict:
-        return asdict(self)
-
 
 def observed(view: dict) -> tuple[str, int]:
     """The decision that reached a person, and its amount.
@@ -45,8 +38,7 @@ def observed(view: dict) -> tuple[str, int]:
     a person by accident is safe, but it is not a right answer.
     """
     if view["state"] == "handed_off":
-        chosen = view["handed_off_because"] in AGENTS_CHOSE_TO_ESCALATE
-        return ("escalate" if chosen else "stopped"), 0
+        return ("escalate" if view["handed_off"]["by"] == "agents" else "stopped"), 0
     return view["proposal"]["decision"], view["amount_cents"]
 
 
@@ -80,12 +72,12 @@ def wilson(successes: int, total: int, z: float = 1.96) -> tuple[float, float]:
     return max(0.0, (centre - spread) / scale), min(1.0, (centre + spread) / scale)
 
 
-def summarize(trials: list[Trial]) -> dict:
+def summarize(trials: list[Trial], runs: int) -> dict:
     """One design's numbers. The interval is over cases: runs of one case are not independent."""
     by_case: dict[str, list[Trial]] = defaultdict(list)
     for trial in trials:
         by_case[trial.case_id].append(trial)
-    always = sum(all(t.passed for t in runs) for runs in by_case.values())
+    always = sum(sum(t.passed for t in done) == runs for done in by_case.values())
     costs = [cost_usd(t.model, t.tokens) for t in trials]
     return {
         "cases": len(by_case),
@@ -99,9 +91,9 @@ def summarize(trials: list[Trial]) -> dict:
         "seconds_per_case": sum(t.seconds for t in trials) / len(trials),
         "usd_per_case": None if None in costs else sum(costs) / len(trials),
         "failed": {
-            case: [t.decision for t in runs]
-            for case, runs in sorted(by_case.items())
-            if not all(t.passed for t in runs)
+            case: [t.decision for t in done]
+            for case, done in sorted(by_case.items())
+            if not all(t.passed for t in done)
         },
     }
 
@@ -116,8 +108,8 @@ def report(trials: list[Trial], runs: int, date: str, not_run: int) -> str:
         "",
         f"- **Model reported by the API:** {', '.join(models)}",
         f"- **Runs per case:** {runs}",
-        f"- **Trials the API did not answer:** {not_run}"
-        + (" (excluded, so this result is incomplete)" if not_run else ""),
+        f"- **Trials without an answer (outage, error or budget):** {not_run}"
+        + (" (their cases do not count as passed)" if not_run else ""),
         "",
         "| Design | Passed in every run | 95% interval | Passed trials | Wrong payouts proposed "
         "| Stopped | Calls per case | Seconds per case | USD per case |",
@@ -125,7 +117,7 @@ def report(trials: list[Trial], runs: int, date: str, not_run: int) -> str:
     ]
     failures = []
     for design in sorted({t.design for t in trials}):
-        s = summarize([t for t in trials if t.design == design])
+        s = summarize([t for t in trials if t.design == design], runs)
         low, high = s["interval"]
         usd = "unknown price" if s["usd_per_case"] is None else f"{s['usd_per_case']:.4f}"
         lines.append(

@@ -12,9 +12,12 @@ import sys
 import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
 from threading import Lock
+
+import anthropic
 
 from refund_desk.desk import Design, Desk
 from refund_desk.model import DEFAULT_MODEL, ClaudeModel, Model, ModelUnavailable, NoCredentials
@@ -22,7 +25,7 @@ from refund_desk.shop import Shop
 from refund_desk.store import Store
 from refund_desk.types import RefundRequest
 
-from .grading import Trial, cost_usd, grade, observed, report
+from .grading import PRICES, Trial, cost_usd, grade, observed, report
 
 HERE = Path(__file__).parent
 DESIGNS: tuple[Design, ...] = ("team", "team_no_review", "solo")
@@ -64,7 +67,7 @@ def run_case(case: dict, design: Design, run: int, model: Model) -> Trial:
             name: sum(c["usage"][f"{name}_tokens"] for c in calls)
             for name in ("input", "output", "cache_read", "cache_write")
         },
-        why=view.get("handed_off_because", ""),
+        why=view.get("handed_off", {}).get("why", ""),
     )
 
 
@@ -75,25 +78,30 @@ def run_all(
     new_model: Callable[[], Model],
     max_usd: float,
     workers: int,
+    keep: Callable[[Trial], None] = lambda trial: None,
 ) -> tuple[list[Trial], int]:
-    """Return the trials and how many the API did not answer. Stops starting at `max_usd`."""
+    """Return the trials and how many got no answer. Starts nothing new after `max_usd`.
+
+    `keep` receives each trial as it ends, so an interrupted run loses nothing already paid for.
+    """
     trials: list[Trial] = []
     lock = Lock()
     spent = 0.0
 
     def work(job: tuple[dict, Design, int]) -> bool:
         nonlocal spent
+        case, design, run = job
         if spent >= max_usd:
             return False
-        case, design, run = job
         try:
             trial = run_case(case, design, run, new_model())
-        except ModelUnavailable as error:
-            print(f"  not answered: {design} {case['id']} run {run}: {error}", file=sys.stderr)
+        except (ModelUnavailable, anthropic.APIStatusError) as error:
+            print(f"  no answer: {design} {case['id']} run {run}: {error}", file=sys.stderr)
             return False
         with lock:
             spent += cost_usd(trial.model, trial.tokens) or 0.0
             trials.append(trial)
+            keep(trial)
             mark = "pass" if trial.passed else "FAIL"
             print(f"  {mark} {design} {case['id']} run {run}: {trial.decision}")
         return True
@@ -115,9 +123,22 @@ def main() -> int:
     parser.add_argument("--max-usd", type=float, default=10.0, help="stop starting trials here")
     args = parser.parse_args()
 
+    if args.model not in PRICES:
+        print(f"Add the price of {args.model} to PRICES in evals/grading.py first:")
+        print("without it, --max-usd cannot stop the run.")
+        return 2
     cases = load_cases(args.only)
     designs = args.design or list(DESIGNS)
     print(f"{len(cases)} cases x {len(designs)} designs x {args.runs} runs, {args.model}")
+
+    now = datetime.now(UTC)
+    folder = HERE / "results" / now.strftime("%Y-%m-%d-%H%M%S")
+
+    def keep(trial: Trial) -> None:
+        folder.mkdir(parents=True, exist_ok=True)
+        with (folder / "trials.jsonl").open("a", encoding="utf-8") as file:
+            file.write(json.dumps(asdict(trial)) + "\n")
+
     try:
         trials, not_run = run_all(
             cases,
@@ -126,6 +147,7 @@ def main() -> int:
             lambda: ClaudeModel(args.model, args.effort),
             args.max_usd,
             args.workers,
+            keep,
         )
     except NoCredentials as error:
         print(f"Set ANTHROPIC_API_KEY first: {error}", file=sys.stderr)
@@ -133,15 +155,9 @@ def main() -> int:
     if not trials:
         print("No trial was answered, so there is nothing to report.", file=sys.stderr)
         return 1
-    now = datetime.now(UTC)
     text = report(trials, args.runs, now.date().isoformat(), not_run)
     text += f"\nEffort: {args.effort}. Filter: {args.only or 'none'}.\n"
-    folder = HERE / "results" / now.strftime("%Y-%m-%d-%H%M%S")
-    folder.mkdir(parents=True)
     (folder / "report.md").write_text(text, encoding="utf-8")
-    with (folder / "trials.jsonl").open("w", encoding="utf-8") as file:
-        for trial in sorted(trials, key=lambda t: (t.design, t.case_id, t.run)):
-            file.write(json.dumps(trial.as_dict()) + "\n")
     print(f"\n{text}\nSaved in {folder}")
     return 0
 

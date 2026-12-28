@@ -1,6 +1,6 @@
 """The rules code can check. No model output is trusted here, only the shop's own data.
 
-`check` runs three times: when the resolver submits, before a person sees the proposal, and
+`check` runs three times: when an agent submits, before a person sees the proposal, and
 inside the transaction that pays.
 """
 
@@ -20,11 +20,22 @@ LOST_AFTER_DAYS_WITHOUT_SCAN = 10
 PHOTO_REQUIRED_ABOVE_CENTS = 200_00
 SECOND_APPROVER_ABOVE_CENTS = 1_000_00
 
-TYPED_AMOUNT = re.compile(r"(BRL|R\$)\s*\d|\d[.,]\d{2}\b")
+TYPED_AMOUNT = re.compile(r"(BRL|\$|€)\s*\d|\d\s*(BRL|rea(is|l)\b|\$|€)", re.IGNORECASE)
 MUST_NOT_REFUND = {
     Flag.LEGAL_THREAT: "P3: a legal threat has to be escalated",
     Flag.SAFETY_OR_INJURY: "P3: a safety problem or injury has to be escalated",
-    Flag.ORDER_UNCLEAR: "P10: the order is unclear, so ask the customer",
+    Flag.NOT_ABOUT_A_REFUND: "P3: this is not a refund request, so escalate",
+    Flag.ITEMS_UNCLEAR: "P10: the items are unclear, so ask the customer",
+}
+NOT_FOR_THIS_REASON = {
+    Reason.DAMAGED_OR_WRONG: (
+        Flag.CUSTOMER_CAUSED_DAMAGE,
+        "P5: damage the customer caused is not covered. If it is only some items, escalate",
+    ),
+    Reason.CHANGE_OF_MIND: (
+        Flag.ITEM_WAS_USED,
+        "P4: a used item cannot be returned. If it is only some items, escalate",
+    ),
 }
 
 
@@ -38,8 +49,10 @@ class GuardResult:
         return not self.violations
 
 
-def approvals_required(amount_cents: int) -> int:
-    return 2 if amount_cents > SECOND_APPROVER_ABOVE_CENTS else 1
+def approvals_required(amount_cents: int, refunds: list[dict]) -> int:
+    """Counts the whole order, so splitting a large refund does not avoid the second person."""
+    total = amount_cents + sum(refund["amount_cents"] for refund in refunds)
+    return 2 if amount_cents and total > SECOND_APPROVER_ABOVE_CENTS else 1
 
 
 def check(
@@ -68,6 +81,9 @@ def check(
         if claim and flag in claim.flags:
             problems.append(message)
 
+    if claim:
+        problems += _check_against_claim(proposal, claim)
+
     if proposal.reason is Reason.DUPLICATE_CHARGE:
         more, amount = _check_duplicate(proposal, order, refunds)
     else:
@@ -87,7 +103,7 @@ def _check_shape(proposal: Proposal, claim: Claim | None) -> list[str]:
         problems.append("the reason must be the one in the claim")
     if refund and claim and proposal.order_id != claim.order_id:
         problems.append("the order must be the one in the claim")
-    if TYPED_AMOUNT.search(proposal.reply_to_customer):
+    if refund and TYPED_AMOUNT.search(proposal.reply_to_customer):
         problems.append("the reply has a typed amount: write {amount} and code fills it in")
     if refund != ("{amount}" in proposal.reply_to_customer):
         problems.append("the reply must contain {amount} when, and only when, refunding")
@@ -98,13 +114,30 @@ def _check_shape(proposal: Proposal, claim: Claim | None) -> list[str]:
     return problems
 
 
+def _check_against_claim(proposal: Proposal, claim: Claim) -> list[str]:
+    problems = []
+    flag, message = NOT_FOR_THIS_REASON.get(proposal.reason, (None, ""))
+    if flag in claim.flags:
+        problems.append(message)
+    if proposal.reason in NOT_FOR_THIS_REASON:
+        claimed = {line.sku: line.quantity for line in claim.lines}
+        problems += [
+            f"the customer did not ask for {line.quantity} x {line.sku}"
+            for line in proposal.lines
+            if line.quantity > claimed.get(line.sku, 0)
+        ]
+    return problems
+
+
 def _check_duplicate(proposal: Proposal, order: dict, refunds: list[dict]) -> tuple[list[str], int]:
     if proposal.lines or proposal.include_shipping:
         return ["P7: a duplicate charge refunds a payment, not lines or shipping"], 0
     captured = [p for p in order["payments"] if p["status"] == "captured"]
     if len(captured) < 2:
         return ["P7: only one payment was captured"], 0
-    later = max(captured, key=lambda p: p["captured_at"])
+    first, *_, later = sorted(captured, key=lambda p: p["captured_at"])
+    if first["amount_cents"] != later["amount_cents"]:
+        return ["P7: the payments have different amounts, so escalate"], 0
     if proposal.duplicate_payment_id != later["payment_id"]:
         return ["P7: refund the later captured payment"], 0
     if any(r["payment_id"] == later["payment_id"] for r in refunds):
@@ -117,10 +150,12 @@ def _check_lines(
 ) -> tuple[list[str], int]:
     if proposal.duplicate_payment_id:
         return ["only a duplicate charge names a payment"], 0
-    bought = Counter({item["sku"]: item["quantity"] for item in order["items"]})
-    refunded: Counter[str] = Counter()
+    bought, refunded = Counter(), Counter()
+    for item in order["items"]:
+        bought[item["sku"]] += item["quantity"]
     for refund in refunds:
-        refunded.update({line["sku"]: line["quantity"] for line in refund["lines"]})
+        for line in refund["lines"]:
+            refunded[line["sku"]] += line["quantity"]
     asked = Counter({line.sku: line.quantity for line in proposal.lines})
 
     if not proposal.lines:
@@ -148,7 +183,7 @@ def _check_lines(
     days = (request.received_on - _day(shipment["delivered_on"])).days if delivered else None
 
     if proposal.reason is Reason.CHANGE_OF_MIND:
-        if days is None:
+        if days is None or days < 0:
             problems.append("P4: not delivered yet")
         elif days > RETURN_WINDOW_DAYS:
             problems.append(f"P4: {days} days since delivery, the limit is {RETURN_WINDOW_DAYS}")
@@ -158,7 +193,7 @@ def _check_lines(
             problems.append("P4: a change of mind does not refund the shipping")
 
     elif proposal.reason is Reason.DAMAGED_OR_WRONG:
-        if days is None:
+        if days is None or days < 0:
             problems.append("P5: not delivered yet")
         elif days > DAMAGE_WINDOW_DAYS:
             problems.append(f"P5: {days} days since delivery, the limit is {DAMAGE_WINDOW_DAYS}")
@@ -166,11 +201,12 @@ def _check_lines(
             problems.append("P5: a photo is required above BRL 200.00, so ask for it")
         if proposal.include_shipping and asked != bought:
             problems.append("P5: shipping is refunded only when every unit is affected")
-        if asked == bought and not proposal.include_shipping:
+        if asked == bought and not (proposal.include_shipping or shipping_already):
             problems.append("P5: every unit is affected, so include the shipping")
 
     elif proposal.reason is Reason.NOT_RECEIVED:
-        silent = (request.received_on - _day(shipment["last_scan_on"])).days
+        last_scan = shipment["last_scan_on"]
+        silent = (request.received_on - _day(last_scan)).days if last_scan else 0
         lost = shipment["status"] == "lost" or (
             shipment["status"] == "in_transit" and silent >= LOST_AFTER_DAYS_WITHOUT_SCAN
         )

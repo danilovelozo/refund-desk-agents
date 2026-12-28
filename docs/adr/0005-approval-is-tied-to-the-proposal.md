@@ -14,9 +14,14 @@ approval. Paying then returns the same money twice.
 - The guard and the amount are computed again inside the write transaction that records the
   refund.
 - One refund per run, enforced by a unique key in the database, not by an `if`.
+- Every save names the version it started from. A model call takes seconds, and in that time a
+  person may reject the case. Without the version, the late answer would put a rejected refund
+  back on the desk. A review of this repository found exactly that bug in the first draft.
 
 ## Consequences
 
+- **The command line does not know who is typing.** It compares names, so "two people" is as
+  good as the names it is given. A real desk takes the approver from a login.
 - A crash between approval and payment is safe to retry.
 - With a real payment provider, the run id would also be sent as the idempotency key, and the
   local record would become "pending" until the provider confirms. v0.1 has no provider.

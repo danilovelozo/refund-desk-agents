@@ -86,3 +86,18 @@ def waiting_desk(**request_changes) -> tuple[Desk, str]:
 
 def kinds(d: Desk, run_id: str = "R-1") -> list[str]:
     return [kind for _, kind, _ in d.store.events(run_id)]
+
+
+def valid_history(messages: list[dict]) -> None:
+    """What the Messages API demands: no empty turn, and every call answered in the next one."""
+    assert messages[0]["role"] == "user"
+    waiting: list[str] = []
+    for message in messages:
+        content = message["content"]
+        assert content, "an empty message"
+        blocks = [] if isinstance(content, str) else content
+        if message["role"] == "user":
+            answers = [b["tool_use_id"] for b in blocks if b["type"] == "tool_result"]
+            assert answers == waiting, "tool results do not match the calls"
+        waiting = [b["id"] for b in blocks if b["type"] == "tool_use"]
+    assert not waiting, "a call was left without an answer"

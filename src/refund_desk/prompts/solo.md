@@ -19,8 +19,9 @@ or name the duplicate payment. Code computes the cents. In the reply, write `{am
 the refunded amount goes, and only when you decide `refund`.
 
 About the reply: write it in the customer's language, in two to four plain sentences. Say what
-happens and why. Do not promise dates, credits or exceptions, and do not mention rule codes,
-agents, reviews or internal systems. For `escalate`, just say that a person will look into it.
+happens and why. Give a date only where the policy asks for one, and promise nothing else: no
+payment dates, credits or exceptions. Do not mention rule codes, agents, reviews or internal
+systems. For `escalate`, just say that a person will look into it.
 
 When you submit, code checks the proposal and returns any problem it finds. A problem that
 names a policy rule usually means the decision is wrong, not the wording: think again before

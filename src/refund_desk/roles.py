@@ -10,7 +10,7 @@ from pathlib import Path
 
 from .agent import Agent
 from .tools import Tool
-from .types import Claim, Evidence, Flag, Proposal, Reason, Verdict
+from .types import Claim, Evidence, Proposal, Reason, Verdict
 
 HERE = Path(__file__).parent
 POLICY = (HERE / "policy.md").read_text(encoding="utf-8")
@@ -43,8 +43,6 @@ def solo(tools: list[Tool], check: Callable[[Proposal], list[str]]) -> Agent:
 
 def claim_is_supported(claim: Claim, evidence: list[Evidence]) -> list[str]:
     """The resolver only knows what was looked up, so the lookups have to be there."""
-    if (claim.order_id is None) != (Flag.ORDER_UNCLEAR in claim.flags):
-        return ["order_id is null when, and only when, the flag order_unclear is set"]
     if claim.order_id is None:
         return []
     needed = ["get_order", "get_payments"]
@@ -57,6 +55,15 @@ def claim_is_supported(claim: Claim, evidence: list[Evidence]) -> list[str]:
         ]
         if not any(e.ok for e in tries) and len(tries) < 2:
             problems.append(f"look up {tool} for {claim.order_id} before submitting")
+    known = {
+        item["sku"]
+        for e in evidence
+        if e.ok and e.tool == "get_order" and e.arguments["order_id"] == claim.order_id
+        for item in e.result.get("items", [])
+    }
+    unknown = [line.sku for line in claim.lines if line.sku not in known]
+    if unknown:
+        problems.append(f"not in the order you looked up: {', '.join(unknown)}")
     return problems
 
 

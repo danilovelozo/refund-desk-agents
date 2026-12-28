@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import textwrap
 from pathlib import Path
 
 from .demo import play_demo
@@ -90,8 +91,14 @@ _COMMANDS = {
 
 def print_view(view: dict) -> None:
     print(f"\nState:     {view['state']}")
-    if why := view.get("handed_off_because"):
-        print(f"Because:   {why}")
+    if handed_off := view.get("handed_off"):
+        print(f"Because:   {handed_off['why']}")
+    request = view["request"]
+    print(f"Customer:  {request['customer_id']}, {request['photo_count']} photos, wrote:")
+    print(textwrap.indent(request["message"], "           "))
+    if claim := view.get("claim"):
+        flags = f" ({', '.join(claim['flags'])})" if claim["flags"] else ""
+        print(f"Read as:   {claim['reason']}{flags}")
     if not (proposal := view.get("proposal")):
         return
     print(f"Decision:  {proposal['decision']} ({', '.join(proposal['policy_rules'])})")
@@ -105,10 +112,10 @@ def print_view(view: dict) -> None:
         if proposal["duplicate_payment_id"]:
             print(f"           payment {proposal['duplicate_payment_id']}")
     print(f"Note:      {proposal['note_to_approver']}")
-    print(f"Reply:     {proposal['reply_to_customer']}")
+    print(f"Reply:     {view['reply']}")
     print(f"Approvals: {len(view['approved_by'])} of {view['approvals_required']}")
     if view["state"] == "awaiting_approval":
-        run_id, shown = view["request"]["request_id"], view["proposal_hash"]
+        run_id, shown = request["request_id"], view["proposal_hash"]
         print(f"\nTo approve: refund-desk approve {run_id} --by YOU --proposal {shown}")
 
 

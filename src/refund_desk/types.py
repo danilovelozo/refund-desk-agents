@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import date
 from enum import StrEnum
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -13,6 +13,11 @@ class Strict(BaseModel):
     """Unknown fields are an error: a misspelled field must not pass in silence."""
 
     model_config = ConfigDict(extra="forbid")
+
+
+# Ids have a shape, so a sentence cannot travel between agents dressed up as one (AC-10).
+OrderId = Annotated[str, Field(pattern=r"^Q-\d{4}$", description="For example 'Q-1001'.")]
+Sku = Annotated[str, Field(pattern=r"^[A-Z0-9]+(-[A-Z0-9]+)*$", max_length=16)]
 
 
 class Reason(StrEnum):
@@ -33,7 +38,6 @@ class Decision(StrEnum):
 class Flag(StrEnum):
     """What the resolver has to know about the message without reading it."""
 
-    ORDER_UNCLEAR = "order_unclear"
     ITEMS_UNCLEAR = "items_unclear"
     CUSTOMER_CAUSED_DAMAGE = "customer_caused_damage"
     ITEM_WAS_USED = "item_was_used"
@@ -54,7 +58,7 @@ class RefundRequest(Strict):
 
 
 class Line(Strict):
-    sku: str
+    sku: Sku
     quantity: int = Field(ge=1)
 
 
@@ -62,7 +66,9 @@ class Claim(Strict):
     """The investigator's reading of the message, in fixed values only."""
 
     reason: Reason
-    order_id: str | None = Field(description="The order the message is about, or null if unclear.")
+    order_id: OrderId | None = Field(
+        description="The order the message is about. Null if you cannot tell which one."
+    )
     lines: list[Line] = Field(
         description="Items the customer wants refunded. Empty if unclear, or for a whole order "
         "not received, or for a duplicate charge."
@@ -74,9 +80,8 @@ class Claim(Strict):
 
 
 class Evidence(Strict):
-    """One tool result, copied from the log by code. No model writes this."""
+    """One lookup and its answer, recorded by code. The model chose only the arguments."""
 
-    id: str
     tool: str
     arguments: dict
     ok: bool
@@ -89,7 +94,7 @@ class Proposal(Strict):
     decision: Decision
     reason: Reason
     policy_rules: list[str] = Field(description="The rules applied, e.g. ['P5'].", min_length=1)
-    order_id: str | None
+    order_id: OrderId | None
     lines: list[Line] = Field(description="Units to refund. Empty unless decision is refund.")
     include_shipping: bool
     duplicate_payment_id: str | None = Field(
@@ -97,7 +102,7 @@ class Proposal(Strict):
     )
     reply_to_customer: str = Field(
         description="Reply in the customer's language. Write {amount} where the refunded amount "
-        "goes; never type an amount. Do not mention agents, rules codes or internal systems."
+        "goes; never type the amount. Do not mention agents, rule codes or internal systems."
     )
     note_to_approver: str = Field(description="One or two sentences for the person who approves.")
 

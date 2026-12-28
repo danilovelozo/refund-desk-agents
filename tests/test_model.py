@@ -59,6 +59,17 @@ def test_a_reply_becomes_a_turn():
     assert turn.model == "claude-sonnet-5-6"
 
 
+def test_the_request_carries_everything():
+    sent: list = []
+    model_answering(200, REPLY, sent).complete(**CALL)
+    body = sent[0]
+    assert body["system"] == CALL["system"]
+    assert body["tools"] == CALL["tools"]
+    assert body["messages"] == CALL["messages"]
+    assert body["output_config"] == {"effort": "medium"}
+    assert body["cache_control"] == {"type": "ephemeral"}
+
+
 def test_the_assistant_turn_goes_back_unchanged():
     """The API ties thinking blocks to the conversation, so they must be returned as they came."""
     sent: list = []

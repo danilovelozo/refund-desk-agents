@@ -1,9 +1,11 @@
+from dataclasses import replace
+
 import pytest
 
 from evals.grading import cost_usd, grade, observed, report, summarize, wilson
 from evals.guard_only import worst_case
 from evals.run import DESIGNS, load_cases, run_all, run_case
-from refund_desk.model import ModelUnavailable, ScriptedModel
+from refund_desk.model import ModelUnavailable, ScriptedModel, Usage
 from refund_desk.shop import Shop
 
 from .helpers import no_refund
@@ -57,16 +59,55 @@ def test_grading_looks_at_the_cents():
 
 
 def test_ending_with_a_person_by_accident_is_not_escalating():
-    stuck = {"state": "handed_off", "handed_off_because": "resolver reached its limit"}
+    stuck = {"state": "handed_off", "handed_off": {"by": "system", "why": "limit"}}
     assert observed(stuck) == ("stopped", 0)
+    chosen = {"state": "handed_off", "handed_off": {"by": "agents", "why": "reviewer"}}
+    assert observed(chosen) == ("escalate", 0)
 
 
 def test_a_case_counts_only_if_every_run_passes():
     good = trial(CASES[0])
     bad = trial(CASES[0])
     bad.passed = False
-    summary = summarize([good, bad])
+    summary = summarize([good, bad], runs=2)
     assert (summary["passed_every_run"], summary["passed_trials"]) == (0, 1)
+
+
+def test_a_missing_run_is_not_a_pass():
+    assert summarize([trial(CASES[0])], runs=3)["passed_every_run"] == 0
+
+
+def test_every_model_call_is_paid_for():
+    """AC-22"""
+
+    class Metered(ScriptedModel):
+        def complete(self, **call):
+            return replace(super().complete(**call), usage=Usage(100, 10, 1, 2))
+
+    result = run_case(CASES[0], "team", 1, Metered(reference_script(CASES[0], "team")))
+    assert result.model_calls == 4
+    assert result.tokens == {"input": 400, "output": 40, "cache_read": 4, "cache_write": 8}
+
+
+def test_the_budget_stops_new_trials():
+    """AC-22"""
+
+    class Costly(ScriptedModel):
+        def complete(self, **call):
+            turn = super().complete(**call)
+            return replace(turn, usage=Usage(100_000), model="claude-sonnet-5-6")
+
+    kept = []
+    trials, skipped = run_all(
+        [CASES[0]],
+        ["solo"],
+        5,
+        lambda: Costly(reference_script(CASES[0], "solo")),
+        max_usd=0.3,
+        workers=1,
+        keep=kept.append,
+    )
+    assert (len(trials), skipped, len(kept)) == (1, 4, 1)
 
 
 def test_wilson_against_known_values():
@@ -78,6 +119,8 @@ def test_wilson_against_known_values():
 def test_cost_is_worked_out_from_tokens():
     tokens = {"input": 1_000_000, "output": 100_000, "cache_read": 0, "cache_write": 0}
     assert cost_usd("claude-sonnet-5-6", tokens) == pytest.approx(3.0)
+    cached = {"input": 0, "output": 0, "cache_read": 1_000_000, "cache_write": 1_000_000}
+    assert cost_usd("claude-sonnet-5-6", cached) == pytest.approx(2.6)
     assert cost_usd("another-model", tokens) is None
 
 
@@ -92,7 +135,7 @@ def test_a_report_says_what_was_measured():
     one = trial(CASES[0])
     one.model = "claude-sonnet-5-6"
     text = report([one], runs=3, date="2026-12-28", not_run=2)
-    for expected in ("2026-12-28", "claude-sonnet-5-6", "Runs per case:** 3", "incomplete"):
+    for expected in ("2026-12-28", "claude-sonnet-5-6", "Runs per case:** 3", "budget):** 2"):
         assert expected in text
 
 

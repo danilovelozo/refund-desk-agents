@@ -19,9 +19,10 @@ The split follows trust:
 
 - The **investigator** turns free text into a claim made of fixed values: reason, order,
   lines, flags. It does not decide, so it does not get the policy.
-- The **resolver** decides the money. It gets the claim and the raw tool results, copied by
-  code from the log. An instruction hidden in the message has no path to it except through
-  those fixed values.
+- The **resolver** decides the money. It gets the claim and the raw tool results, recorded by
+  code. Order numbers and product codes have to match a pattern and exist in the order that was
+  looked up, and a malformed call is never recorded as evidence. An instruction hidden in the
+  message has no path to the resolver except through those fixed values.
 - The **reviewer** compares the original message with the proposal. It is not shown the
   resolver's note to the approver, so it cannot be convinced by it. It answers with fixed
   codes, so the text does not leak back to the resolver either.

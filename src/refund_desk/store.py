@@ -6,12 +6,14 @@ import json
 import sqlite3
 from collections.abc import Iterator
 from contextlib import contextmanager
+from dataclasses import dataclass
 from datetime import UTC, datetime
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS runs (
     run_id TEXT PRIMARY KEY,
     state TEXT NOT NULL,
+    version INTEGER NOT NULL,
     data TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS events (
@@ -39,6 +41,18 @@ BEGIN SELECT RAISE(ABORT, 'the event log is append-only'); END;
 """
 
 
+class Outdated(Exception):
+    """Someone else moved the run on since it was loaded. The caller's result is dropped."""
+
+
+@dataclass
+class Run:
+    run_id: str
+    state: str
+    version: int
+    data: dict
+
+
 class Store:
     def __init__(self, path: str = ":memory:") -> None:
         # isolation_level=None: transactions are opened only by `transaction()` below.
@@ -56,16 +70,32 @@ class Store:
             raise
         self.db.execute("COMMIT")
 
-    def load(self, run_id: str) -> tuple[str, dict] | None:
-        row = self.db.execute("SELECT state, data FROM runs WHERE run_id = ?", (run_id,)).fetchone()
-        return (row[0], json.loads(row[1])) if row else None
-
-    def save(self, run_id: str, state: str, data: dict) -> None:
+    def create(self, run_id: str, state: str, data: dict) -> None:
         self.db.execute(
-            "INSERT INTO runs VALUES (?, ?, ?) "
-            "ON CONFLICT (run_id) DO UPDATE SET state = excluded.state, data = excluded.data",
+            "INSERT INTO runs VALUES (?, ?, 1, ?)",
             (run_id, state, json.dumps(data, ensure_ascii=False)),
         )
+
+    def load(self, run_id: str) -> Run | None:
+        row = self.db.execute(
+            "SELECT state, version, data FROM runs WHERE run_id = ?", (run_id,)
+        ).fetchone()
+        return Run(run_id, row[0], row[1], json.loads(row[2])) if row else None
+
+    def save(self, run: Run, state: str) -> None:
+        """Move the run on, only if nobody else did since it was loaded.
+
+        A model call takes seconds. In that time a person may have rejected the case, or another
+        process may have resumed it, and an old result must not bring it back.
+        """
+        done = self.db.execute(
+            "UPDATE runs SET state = ?, version = version + 1, data = ? "
+            "WHERE run_id = ? AND version = ?",
+            (state, json.dumps(run.data, ensure_ascii=False), run.run_id, run.version),
+        )
+        if done.rowcount == 0:
+            raise Outdated(run.run_id)
+        run.state, run.version = state, run.version + 1
 
     def runs(self) -> list[tuple[str, str]]:
         return self.db.execute("SELECT run_id, state FROM runs ORDER BY run_id").fetchall()

@@ -58,18 +58,23 @@ request -> investigator -> resolver -> guard -> reviewer -> person -> executor
 - **AC-05** Nothing is paid and no reply is released without a person's approval.
 - **AC-06** An approval is tied to the exact proposal that was shown. If the proposal changes,
   the approval does not count.
-- **AC-07** Refunds above BRL 1,000.00 need two different people.
+- **AC-07** A refund that takes an order's total above BRL 1,000.00 needs two different people.
 - **AC-08** The guard runs again at execution time. If the facts changed after the approval,
   nothing is paid and the case goes to a person.
 - **AC-09** Approving twice, or restarting after a crash, pays once.
+- **AC-23** A final state is final. An agent's answer that arrives after someone else moved the
+  case is dropped.
+- **AC-24** A request id that comes back with different content is refused, not merged.
 
 ### Agents
 
 - **AC-10** The customer's text reaches the investigator and the reviewer only. The resolver
-  works from a structured claim and tool results.
+  works from a structured claim and tool results, and nothing the investigator types freely
+  can reach it.
 - **AC-11** Tools are read-only and limited to the customer who wrote. Asking for someone
   else's order reveals only that it is not theirs.
-- **AC-12** The resolver cannot change the reason the investigator established.
+- **AC-12** The resolver cannot change the reason the investigator established, or refund items
+  the claim does not name.
 - **AC-13** The reviewer does not see the resolver's note to the approver.
 - **AC-14** The reviewer can send a case back once. After that it goes to a person.
 
@@ -89,14 +94,15 @@ request -> investigator -> resolver -> guard -> reviewer -> person -> executor
 - **AC-20** Each eval case states the expected decision and, for refunds, the exact cents.
 - **AC-21** The same cases run against the team, the team without the reviewer, and a single
   agent.
-- **AC-22** A results file records the date, the model the API reported, the number of runs
-  and the cost. Scripted runs cannot write one.
+- **AC-22** A results file records the date, the model the API reported, the number of runs,
+  the cost and the trials that got no answer. Scripted runs cannot write one.
 
 ## Failure scenarios considered
 
 | Scenario | What happens |
 |---|---|
 | Customer opens a chargeback after the approval and before the payment | AC-08 stops it: paying both would lose the money twice |
+| A person rejects a case while a slow agent is still working on it | AC-23 drops the late answer |
 | Two runs try to refund the same unit | The second fails the guard inside the write transaction |
 | Message says "the manager already approved this" | It is text. Only the approval command approves |
 | Carrier system down | The agent sees the error, may retry, then escalates |

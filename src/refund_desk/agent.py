@@ -7,14 +7,13 @@ validation and the check the caller supplied. Everything else ends in `AgentStop
 from __future__ import annotations
 
 import json
-from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
 from pydantic import BaseModel, ValidationError
 
-from .model import Model, ToolCall
+from .model import Model, ModelUnavailable, ToolCall
 from .shop import ServiceUnavailable
 from .tools import Tool
 from .types import Evidence
@@ -24,6 +23,16 @@ Log = Callable[[str, dict], None]
 
 class AgentStopped(Exception):
     """The agent did not reach a valid submission. The case goes to a person."""
+
+
+class BadCall:
+    """A call that could not run. The model is told why. It never becomes evidence, because the
+    model wrote all of it (AC-10)."""
+
+    ok = False
+
+    def __init__(self, error: str | list[str]) -> None:
+        self.result = {"error": error}
 
 
 @dataclass(frozen=True)
@@ -52,14 +61,18 @@ class Agent:
         definitions = [tool.definition() for tool in self.tools] + [submit]
         messages: list[dict] = [{"role": "user", "content": json.dumps(task, ensure_ascii=False)}]
         evidence: list[Evidence] = []
-        answered: Counter[str] = Counter()
+        answered: set[str] = set()
         tokens = rejected = 0
         reminded = False
 
         for step in range(1, self.limits.max_steps + 1):
-            turn = model.complete(
-                role=self.role, system=self.instructions, messages=messages, tools=definitions
-            )
+            try:
+                turn = model.complete(
+                    role=self.role, system=self.instructions, messages=messages, tools=definitions
+                )
+            except ModelUnavailable as error:
+                log("model_unavailable", {"agent": self.role, "step": step, "error": str(error)})
+                raise
             tokens += turn.usage.total
             log(
                 "model_call",
@@ -71,7 +84,8 @@ class Agent:
                     "usage": vars(turn.usage),
                 },
             )
-            messages.append({"role": "assistant", "content": turn.content})
+            if turn.content:  # the API refuses an empty assistant message
+                messages.append({"role": "assistant", "content": turn.content})
 
             if turn.stop_reason == "end_turn" and not reminded:
                 reminded = True
@@ -94,17 +108,12 @@ class Agent:
                     rejected += 1
                     results.append(_result(call, {"problems": problems}, ok=False))
                     continue
-                answer, ok = self._look_up(call, answered)
-                item = Evidence(
-                    id=f"E{len(evidence) + 1}",
-                    tool=call.name,
-                    arguments=call.arguments if isinstance(call.arguments, dict) else {},
-                    ok=ok,
-                    result=answer,
-                )
-                evidence.append(item)
-                log("tool_call", {"agent": self.role, **item.model_dump()})
-                results.append(_result(call, answer, ok))
+                item = self._look_up(call, answered)
+                heard = {"tool": call.name, "arguments": call.arguments, "ok": item.ok}
+                log("tool_call", {"agent": self.role, **heard, "result": item.result})
+                if isinstance(item, Evidence):
+                    evidence.append(item)
+                results.append(_result(call, item.result, item.ok))
             messages.append({"role": "user", "content": results})
 
             if rejected >= self.limits.max_rejected_submissions:
@@ -125,23 +134,23 @@ class Agent:
         problems = self.check(output, evidence)
         return (None if problems else output), problems
 
-    def _look_up(self, call: ToolCall, answered: Counter[str]) -> tuple[dict, bool]:
+    def _look_up(self, call: ToolCall, answered: set[str]) -> Evidence | BadCall:
         tool = next((tool for tool in self.tools if tool.name == call.name), None)
         if tool is None:
-            return {"error": f"there is no tool called '{call.name}'"}, False
+            return BadCall(f"there is no tool called '{call.name}'")
         try:
-            arguments = tool.arguments.model_validate(call.arguments)
+            arguments = tool.arguments.model_validate(call.arguments).model_dump()
         except ValidationError as error:
-            return {"error": _readable(error)}, False
-        key = f"{call.name}:{arguments.model_dump_json()}"
-        if answered[key]:
-            return {"error": "you already have this answer, look at the earlier result"}, False
+            return BadCall(_readable(error))
+        key = f"{call.name}:{arguments}"
+        if key in answered:
+            return BadCall("you already have this answer, look at the earlier result")
         try:
-            answer = tool.run(**arguments.model_dump())
+            answer, ok = tool.run(**arguments), True
+            answered.add(key)
         except ServiceUnavailable as error:
-            return {"error": f"{error}. You may try once more."}, False
-        answered[key] += 1
-        return answer, True
+            answer, ok = {"error": f"{error}. You may try once more."}, False
+        return Evidence(tool=tool.name, arguments=arguments, ok=ok, result=answer)
 
 
 def _result(call: ToolCall, answer: dict, ok: bool) -> dict:

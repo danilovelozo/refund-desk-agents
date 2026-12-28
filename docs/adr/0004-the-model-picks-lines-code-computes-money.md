@@ -14,8 +14,9 @@ source of error.
   duplicate payment.
 - `money.py` spreads the discount over the units with the largest remainder method, in
   integer cents. Refunding everything returns exactly what was captured.
-- The reply to the customer uses the placeholder `{amount}`, filled in by code. A reply with
-  a typed amount is refused.
+- The reply that announces a refund uses the placeholder `{amount}`, filled in by code. A
+  pattern refuses the usual ways of typing an amount next to it. It is a net, not a proof: the
+  reviewer and the approver read the final text.
 
 ## Consequences
 
